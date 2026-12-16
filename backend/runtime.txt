@@ -1,0 +1,17 @@
+# Version constraints come from requirements.txt
+fastapi
+uvicorn
+httpx
+beautifulsoup4
+dnspython
+python-multipart
+scikit-learn
+numpy
+joblib
+opencv-python-headless
+pillow
+reportlab
+python-dotenv
+tldextract
+zxing-cpp
+certifi

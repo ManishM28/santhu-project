@@ -2,8 +2,13 @@ services:
   phishguard:
     build: .
     ports:
-      - "127.0.0.1:15173:15173"
-      - "127.0.0.1:18082:18082"
-    env_file:
-      - path: backend/.env
-        required: false
+      - "127.0.0.1:15173:18082"
+    environment:
+      - VIRUSTOTAL_API_KEY
+      - GOOGLE_SAFE_BROWSING_API_KEY
+      - URLHAUS_KEY
+      - RISK_THRESHOLDS
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL

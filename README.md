@@ -20,6 +20,32 @@ The dashboard tracks scans during the current browser session. Open **Reports** 
 
 ## Installation
 
+### Quick start with Docker
+
+Install Docker Desktop on Windows or macOS, or Docker Engine with the Compose plugin on Linux. Start Docker and use Linux containers. Docker builds the frontend and packages the API with both trained models. You do not need Python, Node.js or API keys on the host.
+
+Download and extract the project ZIP, then open a terminal in the folder containing `docker-compose.yml`. Alternatively, clone the repository first.
+
+```bash
+git clone https://github.com/ManishM28/santhu-project.git
+cd santhu-project
+```
+
+From that folder, run
+
+```bash
+docker compose up --build -d
+docker compose ps
+```
+
+The first build requires internet access and may take several minutes. Once healthy, open the [dashboard](http://127.0.0.1:15173) or [API docs](http://127.0.0.1:15173/docs). Docker serves both on **15173**. Port 18082 is internal. Stop any existing local dashboard before starting Docker.
+
+Use `docker compose logs --tail=100 phishguard` to diagnose startup errors. To enable optional reputation providers, copy `backend/.env.example` to `backend/.env`, fill in your own keys and run `docker compose --env-file backend/.env up -d`. Never share your .env file.
+
+Stop the container with `docker compose down`. Start again with `docker compose up -d`. Repeat the build command after changing source code or trained models.
+
+### Run directly without Docker
+
 Use **Python 3.11**, **Node.js 24** with npm and **Git**. Windows is the tested platform. The trained models are included, so you can start without downloading datasets, configuring API keys or setting up a database.
 
 Copy the HTTPS clone URL from GitHub's **Code** menu. Replace `YOUR_REPOSITORY_URL` below with that URL.
