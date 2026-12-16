@@ -1,5 +1,6 @@
 import hmac
 import json
+import os
 import secrets
 import time
 from collections import deque
@@ -7,6 +8,7 @@ from collections import deque
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException, Request, Response, UploadFile
 from fastapi.exceptions import RequestValidationError
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 from starlette.middleware.trustedhost import TrustedHostMiddleware
@@ -16,9 +18,11 @@ from .report import report
 
 load_dotenv(root / ".env")
 app = FastAPI(title="PhishGuard AI")
-app.add_middleware(
-    TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1", "testserver"]
-)
+frontend_origin = os.getenv("FRONTEND_ORIGIN", "").strip().rstrip("/")
+hosts = ["localhost", "127.0.0.1", "testserver"]
+if os.getenv("RENDER_EXTERNAL_HOSTNAME"):
+    hosts.append(os.environ["RENDER_EXTERNAL_HOSTNAME"])
+app.add_middleware(TrustedHostMiddleware, allowed_hosts=hosts)
 times = deque()
 active = 0
 key = secrets.token_bytes(32)
@@ -33,6 +37,7 @@ async def guard(r: Request, call_next):
     global active
     if r.headers.get("origin") not in (
         None,
+        frontend_origin,
         "http://localhost:15173",
         "http://127.0.0.1:15173",
         "http://localhost:18082",
@@ -69,6 +74,15 @@ async def guard(r: Request, call_next):
         }
     )
     return res
+
+
+if frontend_origin:
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=[frontend_origin],
+        allow_methods=["GET", "POST"],
+        allow_headers=["Content-Type"],
+    )
 
 
 @app.exception_handler(RequestValidationError)

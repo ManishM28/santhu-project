@@ -21,6 +21,8 @@ import {
 } from "lucide-react";
 import { motion } from "framer-motion";
 import { PieChart, Pie } from "recharts";
+const api = (import.meta.env.VITE_API_URL || "").trim().replace(/\/+$/, "");
+const remote = !!api || !["127.0.0.1", "localhost", "[::1]"].includes(location.hostname);
 const paths = ["/", "/url", "/website", "/email", "/qr", "/check", "/reports"];
 const names = [
   "Dashboard",
@@ -36,8 +38,8 @@ const notes = [
   "Overview of your current security session.",
   "Check link structure and model signals without visiting the destination.",
   "Contacts the public site, redirects, DNS and RDAP. Only inspect public URLs you have permission to check.",
-  "Check language, sender identity, links and attachment metadata locally.",
-  "Decode an image locally. Payloads stay masked and no actions run.",
+  "Check language, sender identity, links and attachment metadata.",
+  "Decode an image. Payloads stay masked and no actions run.",
   "Submitting sends the public origin only to configured providers. Exclude private domains, paths, tokens and queries.",
   "Open an analysis to download its investigation report.",
 ];
@@ -63,7 +65,7 @@ function Findings({ r }: { r: Result }) {
   const [msg, M] = useState("");
   async function download() {
     try {
-      let res = await fetch("/api/reports/generate", {
+      let res = await fetch(api + "/api/reports/generate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(r),
@@ -174,7 +176,7 @@ function Scanner({ i, add }: { i: number; add: (r: Result) => void }) {
                   : "scan" + paths[i] + (i === 3 && file?.size ? "-file" : "");
               let upload = new FormData();
               if (file?.size) upload.append("file", file);
-              const res = await fetch("/api/" + route, {
+              const res = await fetch(api + "/api/" + route, {
                 method: "POST",
                 ...(file?.size
                   ? { body: upload }
@@ -309,7 +311,7 @@ export default function App() {
     [open, O] = useState("");
   useEffect(() => {
     const check = () =>
-      fetch("/api/system/status")
+      fetch(api + "/api/system/status")
         .then((r) => r.json())
         .then(T)
         .catch(() => T(undefined));
@@ -401,7 +403,7 @@ export default function App() {
             <Activity /> Security workspace <ChevronRight /> {names[i]}
           </span>
           <span>
-            <LockKeyhole /> Local session
+            <LockKeyhole /> {remote ? "Hosted analysis" : "Local session"}
           </span>
         </header>
         <motion.article
@@ -423,6 +425,8 @@ export default function App() {
             )}
           </div>
           <p>{notes[i]}</p>
+          {remote && <p>Scans send submitted text, links and files to a remote server. Use only non-sensitive material.</p>}
+          {remote && !status && <p role="status">Connecting to the API. If this persists, check the backend and deployment settings.</p>}
           {!i ? (
             <>
               <div className="stats">

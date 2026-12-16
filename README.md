@@ -20,6 +20,15 @@ The dashboard tracks scans during the current browser session. Open **Reports** 
 
 ## Installation
 
+### Netlify frontend and Render API
+
+For a hosted deployment, review [security limitations](SECURITY.md) first. The API has no authentication. Restrict access and outbound traffic before accepting public requests. Hosted scans transmit inputs to the backend.
+
+1. Import this GitHub repository into Netlify. Use the committed netlify.toml settings (base `frontend`, build `npm run build`, publish `dist` relative to base). Copy the production site URL.
+2. In Render create a Web Service from the same repository. Choose Docker, leave the root directory blank, use the root Dockerfile and set the health check path to `/api/health`. Set `PORT=18082` and `FRONTEND_ORIGIN=https://your-site.netlify.app` using your actual Netlify origin. Render supplies RENDER_EXTERNAL_HOSTNAME. Deploy and check `/api/system/status` on the Render URL.
+3. In Netlify set the build environment variable `VITE_API_URL=https://your-service.onrender.com` using your actual Render address without /api. Redeploy Netlify. Never put provider keys in VITE variables. Keep them on Render only.
+4. Check the dashboard connection and try an offline URL scan with example.com. A custom domain or preview URL needs a matching FRONTEND_ORIGIN. The Netlify site alone cannot run the Python scanners.
+
 ### Quick start with Docker
 
 Install Docker Desktop on Windows or macOS, or Docker Engine with the Compose plugin on Linux. Start Docker and use Linux containers. Docker builds the frontend and packages the API with both trained models. You do not need Python, Node.js or API keys on the host.
