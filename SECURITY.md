@@ -1,0 +1,10 @@
+# Local security boundary
+Keep both servers on loopback. This is an unauthenticated single-user tool with a shared throttle. Do not expose the development server or API publicly. Before deployment add network isolation, outbound deny rules for internal and metadata ranges, per-client quotas, a reverse proxy with hard request and response deadlines, isolated file decoders, TLS termination, log filtering and independent security review.
+
+Only website and domain checks should contact targets. Website analysis reveals your network address and requested path to each destination. DNS and RDAP disclose names. Never submit private links, credentials, reset tokens or real payment secrets. Reputation checks transmit a bare public origin to configured services on explicit submission. A missing listing cannot establish safety.
+
+The resolver rejects mixed public and restricted answers and connects to the validated numeric address. TLS checks the original hostname. Redirects re-enter validation. The RDAP redirect allowlist limits supported registries. DNS and third-party responses remain untrusted. Per-operation timeouts cannot guarantee a total deadline against trickling responses. API size and concurrency limits reduce but cannot eliminate parser or memory exhaustion.
+
+React renders data as text. File names are never used as paths. Multipart files may spool to OS temporary storage until the request closes. No scan database, persistent browser history store or application report directory exists. Clipboard, browser downloads, screenshots, OS swap and third-party retention are outside this policy. Domain names, DNS records and certificate details can identify organizations. Review PDFs before sharing.
+
+Joblib can run code while loading. Keep the backend directory protected and use only artifacts produced by this trainer. Do not accept uploaded models. Signed results use an ephemeral process key. It prevents edited report requests and expires on restart. The signature is not a digital signature on the downloaded PDF.
